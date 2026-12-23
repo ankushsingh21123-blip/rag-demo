@@ -11,6 +11,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from langchain_core.runnables import RunnableLambda
 from pydantic import BaseModel, Field, field_validator
 
+from app.quotations import quote_passages
+
 app = FastAPI(title='Semantic Support Atlas')
 MODEL = 'Xenova/all-MiniLM-L6-v2'
 # Public publishable configuration, not a database password or admin key.
@@ -47,12 +49,8 @@ def retrieve(query):
     return {'question':query.question, 'rows':rows}
 
 def ground(result):
-    # Retrieval similarity is not answer confidence. A threshold is only a
-    # conservative demo heuristic, not a calibrated factuality guarantee.
-    relevant=[r for r in result['rows'] if float(r['score']) >= 0.30]
     return {
-        'answer': ' '.join(f'[{i}] {r["content"]}' for i,r in enumerate(relevant,1)) if relevant else 'No sufficiently close passage was found. Try a question about the fictional help documents.',
-        'citations': relevant,
+        **quote_passages(result['rows']),
         'answer_provider':'extractive quotations, not an LLM',
         'embedding_provider':MODEL+' (q8, browser-local)',
         'store':'PostgreSQL + pgvector, read-only synthetic corpus',

@@ -27,6 +27,12 @@ Local FastAPI server against the actual remote pgvector database:
 
 These are local-application plus live-database checks. A public-host check is a separate step and must not be inferred from them. See `HOSTED_VERIFY.md` when available for the hosted URL and acceptance result.
 
+## Reproduce the retrieval checks offline
+
+Use Python 3.12 or later to run `python -m unittest -v test_offline_retrieval`. This uses the eight fictional passages in `seed-data.json` and the same quotation code as the deployed API. Four fixed queries are derived from the signs of the original embedding coordinates. Each should retrieve its matching title first. The suite also checks the 0.30 boundary, exact quotation text and a no-match case. These are regression fixtures. They do not measure accuracy on new questions or exercise PostgreSQL.
+
+With Playwright and Chrome installed, `python check_browser.py` checks the UI offline with simulated model and database responses. Switching questions while a search is pending must clear outdated citations, and a failed search must allow a retry.
+
 ## Run
 
 ```sh
